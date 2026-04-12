@@ -1,21 +1,19 @@
 <?php
 include("../../Tls/Tls.php");
+$IDFile=0;
 $Status=0;
-$IDFile=$_GET['IDFile']; 
-if($IDFile=="")	$IDFile=0;
-if($IDFile==0)
+$ComImagen="";
+$IDFile=$_GET['IDFile'] ?? 0; 
+if($IDFile!=0)
 {  
-}
-else
-{ 
 	$SQL="SELECT * FROM tblFiles WHERE IDFile=" . $IDFile; 
-	$rsData=FNRS($SQL); $nTotal=mysql_num_rows($rsData); $row = mysql_fetch_assoc($rsData);	
-	if($nTotal>0)
-	{  
-        $ComImagen=$row["ComImagen"]; 
-		$Status=$row["Status"];
-	}
-	mysql_free_result($rsData); unset($rsData); $rsData=null;
+    $RSA=FNRS($SQL,$NTotal); 	
+    foreach($RSA as $rs) 
+    {   //$EsRegistro = $rs->EsRegistro??0; $IDUsers = $rs->IDUsers??0; 
+        $IDUsr = $rs->IDUsr;         
+        $ComImagen=$rs->ComImagen; $Status=$rs->Status;
+    }
+	unset($RSA); $RSA=null;
 } 
 ?>
 <!DOCTYPE html>

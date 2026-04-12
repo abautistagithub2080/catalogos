@@ -1,38 +1,48 @@
 <?php 
 include("../../Tls/Tls.php");
 $bDatoMod=false;
+$nIDUsr = 0;
+$WNom=""; 
+$WPat="";
+$WMat="";
+$WUsr="";
+$WPass="";	  
+$NomCorto="";  
+
 $EsRegistro = $_COOKIE["EsRegistro"]; $EsRegistroC = $_COOKIE["EsRegistro"];
 if($EsRegistro == 0){
     $SQL="SELECT * FROM CatUsuario WHERE IDUsr=" . $_COOKIE["IDUsr"]; 	
-    $rsData=FNRS($SQL); $nTotal=mysql_num_rows($rsData); $row = mysql_fetch_assoc($rsData);	
-    if($nTotal>0)
+    $RSA=FNRS($SQL,$NTotal); 	
+    if($NTotal>0)
     {  
-        $WNom=$row["Nombre"]; $WPat=$row["Paterno"]; $WMat=$row["Materno"];
-        $WUsr=FNDcHx($row["Usuario"]); $WPass=FNDcHx($row["Password"]);	
-        $EsRegistro = $row["EsRegistro"]; $NomCorto = $row["NombreCorto"]; 
+        foreach($RSA as $rs) { 
+			$WNom=$rs->Nombre; $WPat=$rs->Paterno; $WMat=$rs->Materno;
+			$WUsr=FNDcHx($rs->Usuario); $WPass=FNDcHx($rs->Password);	
+			$EsRegistro = $rs->EsRegistro; $NomCorto = $rs->NombreCorto; 						
+        }		
     }
-    mysql_free_result($rsData); unset($rsData); $rsData=null;
+    unset($RSA); $RSA=null;
 }
-
-
 if($_POST)
 {
-    $nIDUsr=$_POST["cbxUsr"]; 
+    $nIDUsr=$_POST["cbxUsr"]??"-1"; 
     if($nIDUsr=="-1")
     {  
     }
 	else
 	{
         if($nIDUsr=="") $nIDUsr= $_COOKIE["IDUsr"];
-        $SQL="SELECT * FROM CatUsuario WHERE IDUsr=" . $nIDUsr; 	
-        $rsData=FNRS($SQL); $nTotal=mysql_num_rows($rsData); $row = mysql_fetch_assoc($rsData);	
+        $SQL="SELECT * FROM CatUsuario WHERE IDUsr=" . $nIDUsr; 
+        $RSA=FNRS($SQL,$nTotal); 
         if($nTotal>0)
 		{  
-            $WNom=$row["Nombre"]; $WPat=$row["Paterno"]; $WMat=$row["Materno"];
-            $WUsr=FNDcHx($row["Usuario"]); $WPass=FNDcHx($row["Password"]);	
-			$EsRegistro = $row["EsRegistro"]; $NomCorto = $row["NombreCorto"];			   
+			foreach($RSA as $rs) { 
+			    $WNom=$rs->Nombre; $WPat=$rs->Paterno; $WMat=$rs->Materno;				
+			    $WUsr=FNDcHx($rs->Usuario); $WPass=FNDcHx($rs->Password);	
+			    $EsRegistro = $rs->EsRegistro; $NomCorto = $rs->NombreCorto; 						   
+			}
         }
-		mysql_free_result($rsData); unset($rsData); $rsData=null;
+		unset($RSA); $RSA=null;
     } 
 	if($_POST["ESSVE"]=="1")
 	{
@@ -41,7 +51,7 @@ if($_POST)
 	    if($nIDUsr=="-1") 
 		{
             $SQL="INSERT INTO CatUsuario(Nombre,Paterno, Materno, Usuario, Password, EsRegistro, IDUsers) VALUES('" . $WNom . "','" . $WPat . "', '" . $WMat . "', '" . $WUsr . "', '" . $WPass . "', 0, ". $IDUsers .");";
-            SPCMD($SQL);
+            SPCMD($SQL,0);
 		    $nIDUsr=-1;		
 			$WNom=""; 
 			$WPat="";
@@ -52,7 +62,7 @@ if($_POST)
 		else
 		{
             $SQL="UPDATE CatUsuario SET NombreCorto='" . $NomCorto . "',Nombre='" . $WNom . "',Paterno='" . $WPat . "', Materno='" . $WMat . "', Usuario='" . $WUsr . "', Password='" . $WPass . "' WHERE IDUsr=" . $nIDUsr . ";";
-            SPCMD($SQL);		
+            SPCMD($SQL,0);		
 			if($EsRegistroC==1){
 		        $nIDUsr=-1;			
 			    $WNom=""; 
@@ -66,7 +76,7 @@ if($_POST)
 	} 
 	if($_POST["ESDEL"]=="1")
 	{
-        $SQL="DELETE FROM CatUsuario WHERE IDUsr=" . $nIDUsr; SPCMD($SQL);
+        $SQL="DELETE FROM CatUsuario WHERE IDUsr=" . $nIDUsr; SPCMD($SQL,0);
 		$nIDUsr=-1; $WNom=""; $WPat=""; $WMat=""; $WUsr=""; $WPass="";	    
 	} 
 }
@@ -111,17 +121,17 @@ if($_POST)
 				    <option value="-1">--Selecciona una opción--</option>
                     <?php
                     $SQL="SELECT IDUsr, CONCAT(Nombre, ' ', Paterno, ' ', Materno) AS NOM FROM CatUsuario WHERE IDUsr=" . $_COOKIE["IDUsr"] . " OR IDUsers=" . $_COOKIE["IDUsr"] .";";  
-					$rsData=FNRS($SQL); 
-					while ($rs = mysql_fetch_assoc($rsData))
+					$rsData=FNRS($SQL,$nTotal); 
+					foreach($rsData as $rs)
 					{
 					?>     
-                        <option value="<?php echo($rs["IDUsr"]);?>"><?php echo($rs["NOM"]);?></option>
+                        <option value="<?php echo($rs->IDUsr);?>"><?php echo($rs->NOM);?></option>
 					<?php   
                     }
-                    mysql_free_result($rsData);	$rs=null;								
+                    unset($rsData);	$rs=null;								
 					?>					
                 </select>
-                <?php 
+                <?php  
                 $nIDUsr = $EsRegistroC==0 ? $_COOKIE["IDUsr"] : $nIDUsr;
 				?>				
 				<script language="javascript" type="text/javascript">

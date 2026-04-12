@@ -1,11 +1,13 @@
 <?php 
 include("Tls/Tls.php");
-$EMP = $_GET["emp"]; $nTotal = 0; $IDUsr = 0;
+$EMP = $_GET["emp"]?? 0; $nTotal = 0; $IDUsr = 0;
 if(empty($EMP)) $EMP="demo";
 $SQL="SELECT IDUsr FROM CatUsuario WHERE EsRegistro=1 AND NombreCorto='". strtolower($EMP) ."'";
-$rsData=FNRS($SQL); $nTotal=mysql_num_rows($rsData); $row = mysql_fetch_assoc($rsData);	
-if($nTotal>0) $IDUsr = $row["IDUsr"]; 
-unset($row); $row=null; mysql_free_result($rsData); unset($rsData); $rsData=null;
+$rsData=FNRS($SQL, $nTotal); 
+if($nTotal>0){
+	foreach($rsData as $rs) $IDUsr = $rs->IDUsr;
+}
+unset($rsData); $rsData=null;
 ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -45,8 +47,8 @@ unset($row); $row=null; mysql_free_result($rsData); unset($rsData); $rsData=null
 			<?php
 			$J=0;
 			$SQL="SELECT * FROM tblFiles WHERE Status = 1 AND IDUsr='" . $IDUsr  . "' ORDER BY IDFile ASC;";	
-			$rsData=FNRS($SQL); 
-			while ($rs = mysql_fetch_assoc($rsData))
+			$rsData=FNRS($SQL,$nTotal);  
+			foreach($rsData as $rs)
 			{ 
 				$J++;
 				if($J==3){
@@ -58,10 +60,10 @@ unset($row); $row=null; mysql_free_result($rsData); unset($rsData); $rsData=null
 			?>
 			<div class="col-md-4">
 				<div class="thumbnail">
-					<a href="FILES_MN/<?php echo($rs['NameFile']); ?>" target="_blank">
-						<img src="FILES_MN/<?php echo($rs['NameFile']); ?>" style="width:350px; height:350px">
+					<a href="FILES_MN/<?php echo($rs->NameFile); ?>" target="_blank">
+						<img src="FILES_MN/<?php echo($rs->NameFile); ?>" style="width:350px; height:350px">
 						<div class="caption">
-							<p><?php echo($rs['ComImagen']); ?></p>
+							<p><?php echo($rs->ComImagen); ?></p>
 						</div>
 					</a>
 				</div>
@@ -74,7 +76,7 @@ unset($row); $row=null; mysql_free_result($rsData); unset($rsData); $rsData=null
 					$J=0;
 				}
 			}
-			unset($rs); $rs=null; mysql_free_result($rsData); unset($rsData); $rsData=null;
+			unset($rsData); $rsData=null;
 			?>  
         </div>
     </form>

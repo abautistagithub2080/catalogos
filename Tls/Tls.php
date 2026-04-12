@@ -1,36 +1,42 @@
 <?php
+define('DB_HOST','localhost:3306'); define('DB_USER','root');
+define('DB_PASS','12345'); define('DB_NAME','catalogos');	
 function SPOpnDB()
 {
-    $DB=mysql_connect("localhost","theflirt_usrCat","Th4l142020+"); mysql_select_db("theflirt_catalogos", $DB);
+    try
+    { 
+        $DB = new PDO("mysql:host=".DB_HOST.";dbname=".DB_NAME,DB_USER, DB_PASS, array(PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES 'utf8'"));
+        return $DB;
+    }
+    catch (PDOException $e)
+    {
+        exit("Error: " . $e->getMessage());
+    }
 }
-function SPCMD($WSQL)
-{   
-    SPOpnDB();
-	if (!mysql_query($WSQL))
-	{
-	  die('Error: ' . mysql_error());
-	}	
+
+function SPCMD($WSQL, $EsRS)
+{     
+    try
+    {
+        $DB = SPOpnDB(); $sql = $DB-> prepare($WSQL);   
+        $sql->execute();
+        if($EsRS==1) return $sql;              
+        $DB = null;
+    } 
+    catch(PDOException $e) {
+        echo "<br/>Connection failed: " . $e->getMessage() . "<br/>";
+    }    
 }	
-function FNRS($WSQL)
-{
-    SPOpnDB(); $result = mysql_query($WSQL);
-	return $result;
-}
-function FNMailCmpx($WMail, $WSubj, $WFrm, $WBody)
-{
-    $WPOP = "mail.araza.mx"; $WDOM="araza.mx"; $WUsr="info@araza.mx"; $WPass="infoweb1980+"; $bPaso=FALSE; $WFromNm="info@araza.mx"; $WFromMl="info@araza.mx"; $WRply = "webmaster@araza.mx";    
-    $params['host'] = $WPOP; $params['port'] = 25; $params['helo'] = $WDOM; $params['auth'] = TRUE; $params['user']=$WUsr; $params['pass']=$WPass;	
-    $WHdrs = "MIME-Version: 1.0\r\n"; $WHdrs.= "From: =?utf-8?b?".base64_encode($WFromNm)."?= <".$WFromMl.">\r\n"; $WHdrs.= "Content-Type: text/html;charset=utf-8\r\n";
-    $WHdrs.= "Reply-To: $WRply\r\n"; $WHdrs.= "X-Mailer: PHP/" . phpversion(); 	$send_params['recipients'] = array($WMail); 	
-    $send_params['headers']	= array($WHdrs,"To: ". $WMail , "Subject: " . $WSubj); $send_params['from'] = $WFrm; $send_params['body']= $WBody;	
-	$bPaso= ((is_object($smtp = @smtp::connect($params)) AND $smtp->send($send_params)) ? TRUE : FALSE); 	
-	if(!$bPaso) print_r($smtp->errors);
-    $smtp->quit(); unset($smtp);
-	return $bPaso;
+function FNRS($WSQL,&$Total)
+{    
+    $query = SPCMD($WSQL,1); 
+    $results = $query->fetchAll(PDO::FETCH_OBJ);
+    $Total = $query->rowCount();
+    return $results;
 }
 function FNCdHx($WHnd)
 {
-    $nKey=31;
+    $nKey=31; $Wrd="";
     for($J=0;$J<=strlen($WHnd)-1;$J++)
     {   
         $WCar=substr($WHnd,$J,1); $nAsc = FNAsc($WCar)*$nKey;	$nHex= dechex($nAsc);
@@ -45,7 +51,7 @@ function FNAsc($WAsc)
 }
 function FNDcHx($WHnd)
 {
-	$nKey=31; $J=0; $nlen=strlen($WHnd);
+    $Wrd = ""; $nKey=31; $J=0; $nlen=strlen($WHnd);
 	while($J<$nlen)
 	{
         $WCar=substr($WHnd,$J,4); $XCar=$WCar; $nHNum=intval($XCar,16); $nChr = $nHNum / $nKey;
@@ -83,9 +89,11 @@ function FNDVMes($nMes)
 function FNDevRuta($IDFile)
 {
 	$SQL="SELECT Ruta FROM tblFiles WHERE IDFile=" . $IDFile; $Ruta="";
-	$rsData=FNRS($SQL); $nTotal=mysql_num_rows($rsData); $row = mysql_fetch_assoc($rsData);	
-	if($nTotal>0) $Ruta=$row["Ruta"];
-	unset($row); $row=null;	mysql_free_result($rsData); unset($rsData); $rsData=null;
+	$rsData=FNRS($SQL, $nTotal); 
+	if($nTotal>0){
+        foreach($RSA as $rs) $Ruta = $rs->Ruta; 
+    } 
+	unset($rsData); $rsData=null;
     return $Ruta;
 }
 ?>

@@ -4,15 +4,18 @@ if($_POST)
 {
 	$past = time() - 3600;
 	foreach ($_COOKIE as $key => $value ) setcookie( $key, $value, $past, '/' );
-    $WUsr=FNCdHx($_POST['txtUsr']); $WPas=FNCdHx($_POST['txtPass']); 
-    $rsData=FNRS("CALL spGetUsuario('$WUsr','$WPas')"); $nTotal=mysql_num_rows($rsData); $row = mysql_fetch_assoc($rsData);	
-    if($nTotal>0)
+    $WUsr=FNCdHx($_POST['txtUsr']); $WPas=FNCdHx($_POST['txtPass']);
+    $RSA=FNRS("CALL spGetUsuario('$WUsr','$WPas')",$NTotal); 	
+    if($NTotal>0)
     {  
-        $IDUsr = $row["IDUsr"]; $EsRegistro = $row["EsRegistro"]; $IDUsers = $row["IDUsers"];
-        $WNombre = $row["Nombre"]; $WPaterno = $row["Paterno"]; $WMaterno = $row["Materno"];		    
-		$WUser = $WNombre . " " . $WPaterno . " " . $WMaterno;
-        setcookie("IDUsr", $IDUsr, time() + (86400 * 30), "/"); setcookie("USER", $WUser, time() + (86400 * 30), "/");
-        setcookie("EsRegistro", $EsRegistro, time() + (86400 * 30), "/"); setcookie("IDUsers", $IDUsers, time() + (86400 * 30), "/");	
+        foreach($RSA as $rs) { 
+            $IDUsr = $rs->IDUsr; $EsRegistro = $rs->EsRegistro; $IDUsers = $rs->IDUsers;
+            $WNombre = $rs->Nombre; $WPaterno = $rs->Paterno; $WMaterno = $rs->Materno;
+        }
+        unset($RSA); $RSA=null;              
+		$WUser = $WNombre . " " . $WPaterno . " " . $WMaterno; $WNow = (time() + (86400 * 30)); 
+        setcookie("IDUsr", $IDUsr, $WNow, "/"); setcookie("USER", $WUser, $WNow, "/"); setcookie("IDUsers", $IDUsers, $WNow, "/");
+        setcookie("EsRegistro", $EsRegistro, $WNow, "/"); setcookie("IDUsers", $IDUsers, $WNow, "/");
     ?>
 		<script language="javascript" type="text/javascript">
 			top.location.href = "sistema.html";
@@ -23,7 +26,7 @@ if($_POST)
 	{
        echo("Lo siento, no tienes Acceso...");
     }
-    mysql_free_result($rsData); unset($rsData); $rsData=null;
+    unset($rsData); $rsData=null;
 }
 ?>
 <!DOCTYPE html>

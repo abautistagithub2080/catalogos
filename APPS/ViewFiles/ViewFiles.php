@@ -1,17 +1,16 @@
 <?php
 include("../../Tls/Tls.php");
+$IDUsr= $_COOKIE["IDUsr"]; $EsRegistro = $_COOKIE["EsRegistro"]; $IDUsers= $_COOKIE["IDUsers"];
 if(!empty($_REQUEST['IDDelFile']))
 {
 	$SQL="SELECT * FROM tblFiles WHERE IDFile=" . $_REQUEST['IDDelFile'];
-    $rsData=FNRS($SQL); $nTotal=mysql_num_rows($rsData); $row = mysql_fetch_assoc($rsData);	
-    if($nTotal>0)
-    {
-        $WRuta=$row["Ruta"];	     
+	$rsData=FNRS($SQL, $nTotal); 
+	if($nTotal>0){      
+        foreach($RSA as $rs) $Ruta = $rs->Ruta; 
         if (file_exists($WRuta)) unlink($WRuta);   		
-	    $SQL="DELETE FROM tblFiles WHERE IDFile=" . $_REQUEST['IDDelFile']; SPCMD($SQL);
+	    $SQL="DELETE FROM tblFiles WHERE IDFile=" . $_REQUEST['IDDelFile']; SPCMD($SQL,0);
 	}
-	unset($row); $row=null; 
-	mysql_free_result($rsData); unset($rsData); $rsData=null;       
+	unset($rsData); $rsData=null;       
 }
 ?>
 <!DOCTYPE html>
@@ -66,21 +65,22 @@ if(!empty($_REQUEST['IDDelFile']))
 			</thead>
 			<tbody>	
             <?php
-            $SQL="SELECT * FROM tblFiles A INNER JOIN CatErrorFiles B ON A.Status=B.IDErrorFile WHERE A.IDUsr=" . $_COOKIE["IDUsr"] . " ORDER BY A.IDFile;";	
-			$rsData=FNRS($SQL); 
-			while ($rs = mysql_fetch_assoc($rsData))
+            $nUser = $EsRegistro == 1 ? $IDUsr: $IDUsers;
+            $SQL="SELECT * FROM tblFiles A INNER JOIN CatErrorFiles B ON A.Status=B.IDErrorFile WHERE A.IDUsr=" . $nUser . " ORDER BY A.IDFile;";	
+			$RSA=FNRS($SQL,$nTotal); 
+            foreach($RSA as $rs)
 			{           
             ?>				
 			<tr>
-			    <td><?php echo($rs['NombreFile']); ?></td>
-                <td><?php echo($rs['ErrorFile']); ?></td>
-				<td><?php echo($rs['ComImagen']); ?></td> 
-                <td class="Fuente"><img src="../../img/edt.gif" width="34" height="29" class="HandI" title="Modificar" onClick="fnMod('<?php echo $rs['IDFile'] ?>');"/></td>
-				<td class="Fuente"><img src="../../img/Del.gif" width="34" height="29" class="HandI" title="Eliminar" onClick="fnDel('<?php echo $rs['IDFile'] ?>');"/></td>			
+			    <td><?php echo($rs->NombreFile); ?></td>
+                <td><?php echo($rs->ErrorFile); ?></td>
+				<td><?php echo($rs->ComImagen); ?></td> 
+                <td class="Fuente"><img src="../../img/edt.gif" width="34" height="29" class="HandI" title="Modificar" onClick="fnMod('<?php echo $rs->IDFile ?>');"/></td>
+				<td class="Fuente"><img src="../../img/Del.gif" width="34" height="29" class="HandI" title="Eliminar" onClick="fnDel('<?php echo $rs->IDFile ?>');"/></td>			
 			</tr>				
             <?php
 			}
-			unset($rs); $rs=null; mysql_free_result($rsData); unset($rsData); $rsData=null;
+			unset($RSA); $RSA=null;
 			?>	
 			</tbody>
 		</table>

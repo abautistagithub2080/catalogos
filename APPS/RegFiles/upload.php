@@ -1,9 +1,10 @@
 <?php
 include("../../Tls/Tls.php");
 $target_dir = "../../FILES_MN/";
+$IDUsr= $_COOKIE["IDUsr"]; $EsRegistro = $_COOKIE["EsRegistro"]; $IDUsers= $_COOKIE["IDUsers"]; 
 $WFileNombre = basename($_FILES["fileToUpload"]["name"]);
 $target_file = $target_dir . basename($_FILES["fileToUpload"]["name"]);
-$uploadOk = 1; $nUploadEstatus=0; $IDUsr= $_COOKIE["IDUsr"];
+$uploadOk = 1; $nUploadEstatus=0; 
 $imageFileType = strtolower(pathinfo($target_file,PATHINFO_EXTENSION));
 $IDFile=$_POST["HDIDFile"]; 
 if($IDFile=="")	$IDFile=0;
@@ -45,8 +46,9 @@ else {
         echo "Sorry, there was an error uploading your file.";
     }
 }
+$nUser = $EsRegistro == 1 ? $IDUsr: $IDUsers;
 if($IDFile==0){
-    $SQL="INSERT INTO tblFiles(NombreFile, Status , Ruta, ComImagen, NameFile,IDUsr) VALUES('" . $WFileNombre . "'," . $nUploadEstatus . ", '". $Wtarget_file ."','". $_POST["ComFile"] ."', '". $WFileN ."' , " . $IDUsr . ");";		
+    $SQL="INSERT INTO tblFiles(NombreFile, Status , Ruta, ComImagen, NameFile,IDUsr) VALUES('" . $WFileNombre . "'," . $nUploadEstatus . ", '". $Wtarget_file ."','". $_POST["ComFile"] ."', '". $WFileN ."' , " . $nUser . ");";
 }
 else{
     if($WFileNombre!=""){
@@ -56,7 +58,7 @@ else{
         $SQL="UPDATE tblFiles SET ComImagen='" . $_POST["ComFile"] . "' WHERE IDFile=" . $IDFile . ";";				
 	}    
 }
-SPCMD($SQL);	
+SPCMD($SQL,0);	
 ?>
 <script language="javascript" type="text/javascript">
 	location = "../ViewFiles/ViewFiles.php";
