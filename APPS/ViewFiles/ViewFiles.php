@@ -1,13 +1,14 @@
 <?php
 include("../../Tls/Tls.php");
 $IDUsr= $_COOKIE["IDUsr"]; $EsRegistro = $_COOKIE["EsRegistro"]; $IDUsers= $_COOKIE["IDUsers"];
+$WRuta = realpath(__DIR__ . '/../../FILES_MN') . DIRECTORY_SEPARATOR;
 if(!empty($_REQUEST['IDDelFile']))
 {
 	$SQL="SELECT * FROM tblFiles WHERE IDFile=" . $_REQUEST['IDDelFile'];
-	$rsData=FNRS($SQL, $nTotal); 
+	$RSA=FNRS($SQL,$nTotal);  
 	if($nTotal>0){      
-        foreach($RSA as $rs) $Ruta = $rs->Ruta; 
-        if (file_exists($WRuta)) unlink($WRuta);   		
+        foreach($RSA as $rs) $File = $rs->NameFile; 
+        if (file_exists($WRuta . $File)) unlink($WRuta . $File);   		
 	    $SQL="DELETE FROM tblFiles WHERE IDFile=" . $_REQUEST['IDDelFile']; SPCMD($SQL,0);
 	}
 	unset($rsData); $rsData=null;       
